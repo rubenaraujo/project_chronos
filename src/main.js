@@ -3,7 +3,7 @@ import { STATIONS, DEFAULT_STATION, REFRESH_MS, TICK_MS } from './config.js';
 import { formatDay, timeFrames } from './time.js';
 import { fetchDepartures } from './api.js';
 import { mergeDepartures } from './departures.js';
-import { renderList, applyFilter, markNext, renderLegend } from './render.js';
+import { renderList, applyFilter, markNext } from './render.js';
 import { initSheet, openSheet } from './sheet.js';
 import { initPullToRefresh } from './ptr.js';
 
@@ -24,13 +24,11 @@ function setLoading(on) {
     $('fetch-button').disabled = on;
 }
 
-function setEmpty(message, retry = false) {
+function setEmpty(message, action = null) {
     const empty = $('empty');
     empty.replaceChildren(message || '');
-    if (message && retry) {
-        empty.append(
-            h('button', { type: 'button', class: 'retry', onclick: () => load() }, 'Tentar de novo'),
-        );
+    if (message && action) {
+        empty.append(h('button', { type: 'button', class: 'retry', onclick: action.onClick }, action.label));
     }
     empty.hidden = !message;
 }
@@ -46,20 +44,8 @@ function updateStamp() {
 }
 
 function refreshView() {
-    const visible = applyFilter(state.entries, state.active);
-    if (state.entries.length > 0) setEmpty(visible > 0 ? '' : 'Sem comboios para este filtro.');
+    applyFilter(state.entries, state.active);
     markNext(state.entries, state.active, state.day);
-}
-
-function toggleService(key, chip) {
-    state.active.has(key) ? state.active.delete(key) : state.active.add(key);
-    chip.setAttribute('aria-pressed', String(state.active.has(key)));
-    const update = () => refreshView();
-    if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.startViewTransition(update);
-    } else {
-        update();
-    }
 }
 
 // silent=true refreshes in the background: no skeleton, no error message,
@@ -93,7 +79,19 @@ async function load(silent = false) {
             animate: !silent,
             onSelect: openSheet,
         });
-        setEmpty(items.length === 0 ? 'Sem comboios para esta seleção.' : '');
+        setEmpty(
+            items.length === 0 ? 'Sem comboios para esta seleção.' : '',
+            items.length === 0 && isToday && !state.showPast
+                ? {
+                      label: 'Ver comboios anteriores',
+                      onClick: () => {
+                          state.showPast = true;
+                          $('toggle-past-button').setAttribute('aria-pressed', 'true');
+                          load();
+                      },
+                  }
+                : null,
+        );
         refreshView();
         state.lastUpdated = Date.now();
         state.stale = false;
@@ -107,7 +105,10 @@ async function load(silent = false) {
             updateStamp();
             return;
         }
-        setEmpty('Não foi possível carregar os comboios. Verifique a ligação.', true);
+        setEmpty('Não foi possível carregar os comboios. Verifique a ligação.', {
+            label: 'Tentar de novo',
+            onClick: () => load(),
+        });
         $('updated').hidden = true;
         state.lastUpdated = 0;
         setLoading(false);
@@ -129,7 +130,6 @@ function init() {
         load();
     });
 
-    renderLegend($('subtitle'), state.active, toggleService);
     initSheet();
     initPullToRefresh(() => load(true));
     load();

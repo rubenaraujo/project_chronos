@@ -1,8 +1,18 @@
 import { h } from './dom.js';
 import { titleCase } from './text.js';
-import { SERVICES } from './config.js';
 import { isPast, etaLabel, formatDay } from './time.js';
 import { findNext, matchesFilter } from './departures.js';
+
+const SHORT_SERVICE = {
+    'URB|SUBUR': 'URB',
+    REGIONAL: 'REG',
+    INTERNACIONAL: 'INT',
+    ESPECIAL: 'ESP',
+};
+
+export function shortService(key) {
+    return SHORT_SERVICE[key] ?? key;
+}
 
 function buildRow(item, index, { day, showPast, onSelect }) {
     const timeCell = item.eta
@@ -13,9 +23,15 @@ function buildRow(item, index, { day, showPast, onSelect }) {
               h('s', { class: 'was' }, item.time),
           )
         : item.time;
+    const svcLabel = shortService(item.service);
     const cells = [
         h('td', { class: 'time-cell' }, timeCell),
-        h('td', { class: 'to-cell' }, titleCase(item.to)),
+        h(
+            'td',
+            { class: 'to-cell' },
+            h('span', { class: 'to-name' }, titleCase(item.to)),
+            svcLabel && h('span', { class: 'svc-tag' }, svcLabel),
+        ),
         h('td', { class: 'from-cell' }, titleCase(item.from)),
         h(
             'td',
@@ -36,12 +52,16 @@ function buildRow(item, index, { day, showPast, onSelect }) {
                 .filter(Boolean)
                 .join(' '),
             style: { '--svc': item.color, '--d': `${Math.min(index, 10) * 30}ms` },
+            role: clickable ? 'button' : false,
             tabindex: clickable ? '0' : false,
+            'aria-label': clickable
+                ? `Ver percurso ${svcLabel || ''} das ${item.eta || item.time} para ${titleCase(item.to)}`.trim()
+                : false,
         },
         cells,
     );
     if (clickable) {
-        const open = () => onSelect(item.train, row);
+        const open = () => onSelect(item, row);
         row.addEventListener('click', open);
         row.addEventListener('keydown', (event) => {
             if (event.key === 'Enter' || event.key === ' ') {
@@ -116,22 +136,4 @@ export function markNext(entries, active, day, now = new Date()) {
     const entry = entries.find((e) => e.item === next.item);
     entry.row.classList.add('next');
     entry.row.querySelector('.eta-cell').textContent = etaLabel(next.diff);
-}
-
-export function renderLegend(container, active, onToggle) {
-    container.replaceChildren(
-        ...SERVICES.map((service) =>
-            h(
-                'button',
-                {
-                    type: 'button',
-                    class: 'chip',
-                    'aria-pressed': String(active.has(service.key)),
-                    style: { '--svc': service.color },
-                    onclick: (event) => onToggle(service.key, event.currentTarget),
-                },
-                service.key,
-            ),
-        ),
-    );
 }

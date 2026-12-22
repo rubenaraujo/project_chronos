@@ -73,16 +73,75 @@ body.sheet-open .popup {
 
 .spinner-wrap {
     display: none;
-    place-items: center;
-    height: 220px;
+    padding-top: 4px;
 }
 
 .popup.loading .spinner-wrap {
-    display: grid;
+    display: block;
 }
 
 .popup.loading .popup-content {
     display: none;
+}
+
+.skeleton-stop {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 0 0 22px 28px;
+}
+
+.skeleton-stop:last-child {
+    padding-bottom: 0;
+}
+
+.skeleton-stop::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 11px;
+    height: 11px;
+    border: 2px solid var(--line-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    z-index: 1;
+}
+
+.skeleton-stop::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 16px;
+    bottom: -4px;
+    width: 1px;
+    background: var(--line-strong);
+}
+
+.skeleton-stop:last-child::after {
+    display: none;
+}
+
+.skeleton-bar {
+    height: 14px;
+    border-radius: 6px;
+    background: linear-gradient(
+            100deg,
+            rgba(255, 255, 255, 0.04) 30%,
+            rgba(255, 255, 255, 0.09) 50%,
+            rgba(255, 255, 255, 0.04) 70%
+        )
+        0 0 / 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+}
+
+.skeleton-bar--name {
+    width: 65%;
+}
+
+.skeleton-bar--time {
+    width: 42px;
 }
 
 .spinner {

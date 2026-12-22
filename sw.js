@@ -1,12 +1,12 @@
-// Generated from src/sw.js by scripts/build.mjs; ff9bf28831 is a hash of the built assets,
+// Generated from src/sw.js by scripts/build.mjs; 7b188b4ebd is a hash of the built assets,
 // so every release gets a fresh cache without bumping anything by hand.
 // API calls to the CORS proxy are never touched: schedule data must stay fresh.
-const CACHE_NAME = 'chronos-ff9bf28831';
+const CACHE_NAME = 'chronos-7b188b4ebd';
 const STATIC_ASSETS = [
     "./",
     "./index.html",
-    "./style.min.css?v=ff9bf28831",
-    "./script.min.js?v=ff9bf28831",
+    "./style.min.css?v=7b188b4ebd",
+    "./script.min.js?v=7b188b4ebd",
     "./manifest.json",
     "./favicon-16x16.png",
     "./favicon-24x24.png",

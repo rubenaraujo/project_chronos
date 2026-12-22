@@ -170,8 +170,6 @@
                 </div>
             </section>
 
-            <div id="subtitle" class="legend" aria-label="Tipos de serviço"></div>
-
             <p id="updated" class="updated" hidden></p>
 
             <div id="loader" class="loader" role="status" aria-live="polite">
@@ -224,7 +222,32 @@
                     <path d="M6 6l12 12M18 6L6 18" />
                 </svg>
             </button>
-            <div id="popup-loader" class="spinner-wrap" role="status"><span class="spinner"></span></div>
+            <div id="popup-head-preview" class="popup-head-preview"></div>
+            <div id="popup-loader" class="spinner-wrap" role="status">
+                <span class="sr-only">A carregar percurso…</span>
+                <ol class="timeline" aria-hidden="true">
+                    <li class="skeleton-stop">
+                        <span class="skeleton-bar skeleton-bar--name"></span
+                        ><span class="skeleton-bar skeleton-bar--time"></span>
+                    </li>
+                    <li class="skeleton-stop">
+                        <span class="skeleton-bar skeleton-bar--name"></span
+                        ><span class="skeleton-bar skeleton-bar--time"></span>
+                    </li>
+                    <li class="skeleton-stop">
+                        <span class="skeleton-bar skeleton-bar--name"></span
+                        ><span class="skeleton-bar skeleton-bar--time"></span>
+                    </li>
+                    <li class="skeleton-stop">
+                        <span class="skeleton-bar skeleton-bar--name"></span
+                        ><span class="skeleton-bar skeleton-bar--time"></span>
+                    </li>
+                    <li class="skeleton-stop">
+                        <span class="skeleton-bar skeleton-bar--name"></span
+                        ><span class="skeleton-bar skeleton-bar--time"></span>
+                    </li>
+                </ol>
+            </div>
             <div id="popup-content" class="popup-content"></div>
         </div>
         <script defer src="script.min.js"></script>

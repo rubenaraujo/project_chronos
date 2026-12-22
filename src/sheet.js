@@ -5,6 +5,22 @@ import { titleCase } from './text.js';
 let controller = null;
 let opener = null;
 
+function tripHeader(origin, destination, meta, tags) {
+    return [
+        h(
+            'div',
+            { class: 'trip-head' },
+            h('h2', { id: 'popup-title' }, `${titleCase(origin)} → ${titleCase(destination)}`),
+            h('p', {}, meta || 'A carregar percurso…'),
+        ),
+        h(
+            'div',
+            { class: 'trip-tags' },
+            tags.map((tag) => h('span', { class: 'pill' }, tag)),
+        ),
+    ];
+}
+
 function tripView(trip) {
     const nextIndex = trip.stops.findIndex((stop) => !stop.passed);
     const tags = [
@@ -14,17 +30,7 @@ function tripView(trip) {
     ].filter(Boolean);
     const meta = [`${trip.departure} → ${trip.arrival}`, trip.duration].filter(Boolean).join(' · ');
     return [
-        h(
-            'div',
-            { class: 'trip-head' },
-            h('h2', { id: 'popup-title' }, `${titleCase(trip.origin)} → ${titleCase(trip.destination)}`),
-            h('p', {}, meta),
-        ),
-        h(
-            'div',
-            { class: 'trip-tags' },
-            tags.map((tag) => h('span', { class: 'pill' }, tag)),
-        ),
+        ...tripHeader(trip.origin, trip.destination, meta, tags),
         h(
             'ol',
             { class: 'timeline' },
@@ -44,23 +50,41 @@ function tripView(trip) {
     ];
 }
 
-export function openSheet(train, trigger) {
+export function openSheet(item, trigger) {
     controller?.abort();
     controller = new AbortController();
     const { signal } = controller;
     opener = trigger ?? null;
+    const trainId = typeof item === 'object' ? item.train : item;
     const content = $('popup-content');
+    const preview = $('popup-head-preview');
     content.replaceChildren();
+    if (typeof item === 'object' && item.from && item.to) {
+        const previewTags = [
+            item.service && titleCase(item.service),
+            item.operator,
+            item.obs && titleCase(item.obs),
+        ].filter(Boolean);
+        preview.replaceChildren(
+            ...tripHeader(item.from, item.to, `${item.eta || item.time} · A carregar paragens…`, previewTags),
+        );
+    } else {
+        preview.replaceChildren();
+    }
     $('popup').classList.add('loading');
     document.body.classList.add('sheet-open', 'no-scroll');
     $('table').inert = true;
     $('popup').focus();
 
-    fetchTrip(train, signal)
-        .then((trip) => content.replaceChildren(...tripView(trip)))
+    fetchTrip(trainId, signal)
+        .then((trip) => {
+            preview.replaceChildren();
+            content.replaceChildren(...tripView(trip));
+        })
         .catch((error) => {
             if (signal.aborted) return;
             console.error('Trip fetch failed:', error);
+            preview.replaceChildren();
             content.replaceChildren(h('p', { class: 'empty' }, 'Não foi possível carregar o percurso.'));
         })
         .finally(() => {
